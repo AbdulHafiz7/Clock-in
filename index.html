@@ -109,9 +109,23 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 .mini{padding:5px 10px;border-radius:8px;background:var(--bg);font-size:.78rem;font-weight:600;margin:2px}
 .mini.p{background:var(--pri);color:#fff}
 footer{text-align:center;padding:30px;color:var(--mut);font-size:.85rem}
+#splash{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 40%,#e3243f,#9e0b23);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .6s,visibility .6s}
+#splash.hide{opacity:0;visibility:hidden}
+#splash .sl{width:120px;height:120px;border-radius:30px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:4.2rem;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both,bob 1.6s ease-in-out .8s infinite}
+#splash h1{font-size:1.9rem;font-weight:800;margin-top:14px;animation:up .6s .3s both}
+#splash h1 span{color:var(--acc)}
+#splash p{opacity:.85;font-size:.95rem;animation:up .6s .5s both}
+#splash .bar{width:160px;height:5px;background:rgba(255,255,255,.25);border-radius:5px;overflow:hidden;margin-top:26px}
+#splash .bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:5px;animation:fill 2.3s ease-in-out forwards}
+#splash small{position:absolute;bottom:24px;opacity:.6;font-size:.75rem}
+@keyframes pop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes up{from{opacity:0;transform:translateY(15px)}}
+@keyframes fill{to{width:100%}}
 </style>
 </head>
 <body>
+<div id="splash"><div class="sl">🍛</div><h1>Warung <span>Pak Karim</span></h1><p>Sedap macam masakan rumah</p><div class="bar"><i></i></div><small>v1.0</small></div>
 
 <header><div class="hbar">
   <div class="logo" onclick="scrollTo({top:0,behavior:'smooth'})">🍛 Warung <span>Pak Karim</span></div>
@@ -512,6 +526,8 @@ addEventListener('storage',e=>{if(e.key==='wpk_menu'){menu=LS.get('menu',DEFAULT
 addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
 // ================== INIT ==================
+document.body.style.overflow='hidden';
+setTimeout(()=>{$('splash').classList.add('hide');document.body.style.overflow='';setTimeout(()=>$('splash').remove(),700)},2500);
 renderCats(); renderBanner(); renderMenu(); setMode(mode);
 </script>
 </body>
