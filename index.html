@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warung Pak Karim - Tempahan Online</title>
+<style>
+:root{--pri:#c8102e;--pri-d:#9e0b23;--acc:#f4b400;--bg:#f6f4f1;--card:#fff;--txt:#222;--mut:#777;--line:#e6e2dc;--ok:#1e9e5a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+button{font:inherit;cursor:pointer;border:none}
+input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;width:100%}
+.hidden{display:none!important}
+header{background:var(--pri);color:#fff;position:sticky;top:0;z-index:50}
+.hbar{max-width:1200px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.logo{font-weight:800;font-size:1.3rem;letter-spacing:.5px;cursor:pointer}
+.logo span{color:var(--acc)}
+.hbar .sp{flex:1}
+.hbtn{background:rgba(255,255,255,.15);color:#fff;padding:8px 12px;border-radius:20px;font-size:.9rem}
+.hbtn:hover{background:rgba(255,255,255,.28)}
+.mode-bar{background:#fff;border-bottom:1px solid var(--line)}
+.mode-in{max-width:1200px;margin:auto;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mode{padding:8px 16px;border-radius:20px;background:var(--bg);font-weight:600}
+.mode.on{background:var(--pri);color:#fff}
+.mode-info{margin-left:auto;font-size:.85rem;color:var(--mut)}
+.cats{background:#fff;position:sticky;top:52px;z-index:40;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.cats-in{max-width:1200px;margin:auto;display:flex;gap:4px;overflow-x:auto;padding:0 16px}
+.cat{padding:14px 16px;background:none;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+.cat.on{color:var(--pri);border-color:var(--pri)}
+main{max-width:1200px;margin:auto;padding:16px;display:grid;grid-template-columns:1fr 340px;gap:20px}
+@media(max-width:900px){main{grid-template-columns:1fr}.cart-side{display:none}}
+.banner{border-radius:14px;overflow:hidden;position:relative;height:170px;margin-bottom:20px}
+.slide{position:absolute;inset:0;display:flex;align-items:center;padding:24px 32px;color:#fff;opacity:0;transition:opacity .6s}
+.slide.on{opacity:1}
+.slide h2{font-size:1.8rem}
+.slide .big{font-size:4.5rem;margin-left:auto}
+.dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5)}
+.dots i.on{background:#fff}
+.sec-title{font-size:1.4rem;margin:18px 0 12px;scroll-margin-top:120px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.prod{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.07);display:flex;flex-direction:column;position:relative;transition:transform .15s}
+.prod:hover{transform:translateY(-3px)}
+.prod .img{height:130px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:linear-gradient(135deg,#fff3e0,#ffe0b2)}
+.prod .bd{padding:12px;flex:1;display:flex;flex-direction:column;gap:4px}
+.prod h4{font-size:1rem}
+.prod p{font-size:.8rem;color:var(--mut);flex:1}
+.prod .ft{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.price{font-weight:800;color:var(--pri)}
+.add{background:var(--pri);color:#fff;padding:7px 14px;border-radius:20px;font-weight:700}
+.add:disabled{background:#bbb;cursor:not-allowed}
+.tag{position:absolute;top:8px;left:8px;background:var(--acc);color:#000;font-size:.7rem;font-weight:800;padding:3px 8px;border-radius:10px}
+.tag.new{background:var(--ok);color:#fff}
+.soldout .img{filter:grayscale(1);opacity:.5}
+.cart-side{background:#fff;border-radius:14px;padding:16px;position:sticky;top:120px;height:fit-content;max-height:calc(100vh - 140px);display:flex;flex-direction:column;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.cart-list{overflow-y:auto;flex:1;margin:10px 0}
+.ci{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ci .em{font-size:1.8rem}
+.ci .nm{font-weight:600;font-size:.9rem}
+.ci .op{font-size:.75rem;color:var(--mut)}
+.qty{display:flex;align-items:center;gap:8px;margin-top:4px}
+.qty button{width:26px;height:26px;border-radius:50%;background:var(--bg);font-weight:800}
+.empty{text-align:center;color:var(--mut);padding:30px 0}
+.row{display:flex;justify-content:space-between;font-size:.9rem;margin:4px 0}
+.row.tot{font-weight:800;font-size:1.1rem;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.btn{background:var(--pri);color:#fff;padding:13px;border-radius:10px;font-weight:700;width:100%;margin-top:10px}
+.btn:hover{background:var(--pri-d)}
+.btn:disabled{background:#bbb}
+.btn.sec{background:var(--bg);color:var(--txt)}
+.fab{display:none;position:fixed;bottom:16px;left:16px;right:16px;background:var(--pri);color:#fff;padding:14px 18px;border-radius:14px;font-weight:700;z-index:60;justify-content:space-between;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+@media(max-width:900px){.fab.show{display:flex}body{padding-bottom:80px}}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;position:relative}
+.modal.wide{max-width:900px}
+.mhead{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:2}
+.mbody{padding:20px}
+.x{background:var(--bg);width:32px;height:32px;border-radius:50%;font-size:1.1rem}
+.pimg{height:180px;font-size:6rem;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff3e0,#ffe0b2)}
+.og{margin:16px 0}
+.og h5{font-size:.95rem;margin-bottom:8px;display:flex;justify-content:space-between}
+.og h5 small{color:var(--mut);font-weight:400}
+.opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer}
+.opt input{width:auto}
+.opt span{flex:1}
+.opt:has(input:checked){border-color:var(--pri);background:#fff5f6}
+.choice{display:flex;gap:8px;flex-wrap:wrap}
+.choice label{flex:1;min-width:100px;text-align:center;padding:12px;border:2px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600}
+.choice input{display:none}
+.choice label:has(input:checked){border-color:var(--pri);background:#fff5f6;color:var(--pri)}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px}
+.steps{display:flex;justify-content:space-between;margin:24px 0;position:relative}
+.steps:before{content:"";position:absolute;top:18px;left:8%;right:8%;height:4px;background:var(--line)}
+.st{text-align:center;flex:1;position:relative;font-size:.78rem;color:var(--mut)}
+.st b{display:flex;width:40px;height:40px;margin:0 auto 6px;border-radius:50%;background:var(--line);align-items:center;justify-content:center;font-size:1.2rem}
+.st.on{color:var(--txt);font-weight:700}
+.st.on b{background:var(--ok);color:#fff}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 20px;border-radius:20px;z-index:200;font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.badge{padding:3px 8px;border-radius:10px;font-size:.72rem;font-weight:700;background:var(--bg)}
+.b-baru{background:#ffe0e3;color:var(--pri)}.b-sedia{background:#fff3cd;color:#8a6200}.b-siap{background:#d6ecff;color:#0b5394}.b-selesai{background:#d4f5e2;color:var(--ok)}.b-batal{background:#eee;color:#888}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{padding:8px 14px;border-radius:20px;background:var(--bg);font-weight:600}
+.tabs button.on{background:var(--pri);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--bg);padding:14px;border-radius:10px}
+.stat b{display:block;font-size:1.4rem;color:var(--pri)}
+.mini{padding:5px 10px;border-radius:8px;background:var(--bg);font-size:.78rem;font-weight:600;margin:2px}
+.mini.p{background:var(--pri);color:#fff}
+footer{text-align:center;padding:30px;color:var(--mut);font-size:.85rem}
+#splash{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 40%,#e3243f,#9e0b23);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .6s,visibility .6s}
+#splash.hide{opacity:0;visibility:hidden}
+#splash .sl{width:120px;height:120px;border-radius:30px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:4.2rem;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both,bob 1.6s ease-in-out .8s infinite}
+#splash h1{font-size:1.9rem;font-weight:800;margin-top:14px;animation:up .6s .3s both}
+#splash h1 span{color:var(--acc)}
+#splash p{opacity:.85;font-size:.95rem;animation:up .6s .5s both}
+#splash .bar{width:160px;height:5px;background:rgba(255,255,255,.25);border-radius:5px;overflow:hidden;margin-top:26px}
+#splash .bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:5px;animation:fill 2.3s ease-in-out forwards}
+#splash small{position:absolute;bottom:24px;opacity:.6;font-size:.75rem}
+@keyframes pop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes up{from{opacity:0;transform:translateY(15px)}}
+@keyframes fill{to{width:100%}}
+</style>
+</head>
+<body>
+<div id="splash"><div class="sl">🍛</div><h1>Warung <span>Pak Karim</span></h1><p>Sedap macam masakan rumah</p><div class="bar"><i></i></div><small>v1.0</small></div>
+
+<header><div class="hbar">
+  <div class="logo" onclick="scrollTo({top:0,behavior:'smooth'})">🍛 Warung <span>Pak Karim</span></div>
+  <div class="sp"></div>
+  <button class="hbtn" onclick="openHistory()">📋 Pesanan Saya</button>
+  <button class="hbtn" onclick="openAdmin()">⚙️ Admin</button>
+</div></header>
+
+<div class="mode-bar"><div class="mode-in">
+  <button class="mode" data-m="delivery" onclick="setMode('delivery')">🛵 Delivery</button>
+  <button class="mode" data-m="pickup" onclick="setMode('pickup')">🛍️ Pickup</button>
+  <button class="mode" data-m="dinein" onclick="setMode('dinein')">🍽️ Dine-in</button>
+  <div class="mode-info" id="modeInfo"></div>
+</div></div>
+
+<nav class="cats"><div class="cats-in" id="cats"></div></nav>
+
+<main>
+  <section>
+    <div class="banner" id="banner"></div>
+    <div id="menu"></div>
+  </section>
+  <aside class="cart-side">
+    <h3>🛒 Troli Anda</h3>
+    <div id="cartBox"></div>
+  </aside>
+</main>
+
+<button class="fab" id="fab" onclick="openCartModal()"><span id="fabTxt"></span><span>Lihat Troli ›</span></button>
+
+<footer>© 2026 Warung Pak Karim · Buka setiap hari 7:00 pagi – 11:00 malam · ☎ 012-345 6789</footer>
+
+<div id="ovRoot"></div>
+
+<script>
+// ================== DATA ==================
+const SST = 0.06, DELIVERY_FEE = 5, FREE_DELIVERY_MIN = 50;
+const VOUCHERS = {
+  PAKKARIM10:{type:'pct',val:10,min:20,desc:'Diskaun 10%'},
+  JIMAT5:{type:'amt',val:5,min:30,desc:'Potongan RM5'},
+  FREEDEL:{type:'del',val:0,min:0,desc:'Penghantaran percuma'}
+};
+const CATS = [
+  {id:'set',name:'Set Combo'},
+  {id:'nasi',name:'Nasi'},
+  {id:'mee',name:'Mee & Bihun'},
+  {id:'lauk',name:'Lauk Ala Carte'},
+  {id:'minum',name:'Minuman'},
+  {id:'manis',name:'Pencuci Mulut'}
+];
+const DRINKS = [{n:'Teh O Ais',p:0},{n:'Sirap Ais',p:0},{n:'Teh Tarik',p:1},{n:'Milo Ais',p:1.5},{n:'Air Kelapa',p:2.5}];
+const SPICY = {name:'Tahap Pedas',req:true,type:'one',items:[{n:'Tak Pedas',p:0},{n:'Sederhana',p:0},{n:'Pedas Gila 🔥',p:0}]};
+const DEFAULT_MENU = [
+  {id:1,cat:'set',name:'Set Nasi Lemak Ayam',em:'🍱',price:14.9,desc:'Nasi lemak + ayam goreng berempah + minuman',tag:'Terlaris',
+   opts:[{name:'Pilih Minuman',req:true,type:'one',items:DRINKS},{name:'Tambahan',type:'many',items:[{n:'Telur Mata',p:1.5},{n:'Sambal Extra',p:1},{n:'Begedil',p:2}]}]},
+  {id:2,cat:'set',name:'Set Keluarga (4 org)',em:'👨‍👩‍👧‍👦',price:59.9,desc:'4 nasi putih, ayam masak merah, sayur campur, telur dadar, 4 minuman',tag:'Jimat',
+   opts:[{name:'Pilih Lauk Utama',req:true,type:'one',items:[{n:'Ayam Masak Merah',p:0},{n:'Daging Rendang',p:6},{n:'Ikan Bakar',p:8}]}]},
+  {id:3,cat:'set',name:'Set Mee Goreng Mamak',em:'🥡',price:12.5,desc:'Mee goreng mamak + air pilihan',
+   opts:[{name:'Pilih Minuman',req:true,type:'one',items:DRINKS},SPICY]},
+  {id:4,cat:'nasi',name:'Nasi Lemak Biasa',em:'🍚',price:5.5,desc:'Nasi lemak, sambal, telur rebus, ikan bilis, kacang',
+   opts:[{name:'Tambahan',type:'many',items:[{n:'Ayam Goreng',p:5},{n:'Sotong Sambal',p:6},{n:'Rendang Daging',p:6}]}]},
+  {id:5,cat:'nasi',name:'Nasi Goreng Kampung',em:'🍛',price:9,desc:'Nasi goreng ikan bilis dan kangkung',tag:'Baru',
+   opts:[SPICY,{name:'Tambahan',type:'many',items:[{n:'Telur Mata',p:1.5},{n:'Ayam',p:4}]}]},
+  {id:6,cat:'nasi',name:'Nasi Ayam Penyet',em:'🍗',price:13.9,desc:'Ayam goreng penyet dengan sambal belacan',opts:[SPICY]},
+  {id:7,cat:'nasi',name:'Nasi Kerabu',em:'💙',price:11,desc:'Nasi biru, ulam, ayam percik',opts:[]},
+  {id:8,cat:'mee',name:'Mee Rebus',em:'🍜',price:8.5,desc:'Kuah pekat ubi keledek',
+   opts:[{name:'Saiz',req:true,type:'one',items:[{n:'Biasa',p:0},{n:'Besar',p:2}]}]},
+  {id:9,cat:'mee',name:'Laksa Johor',em:'🍝',price:10,desc:'Spaghetti dengan kuah ikan pekat',opts:[]},
+  {id:10,cat:'mee',name:'Bihun Sup Utara',em:'🥣',price:9,desc:'Bihun sup daging',
+   opts:[{name:'Pilih Daging',req:true,type:'one',items:[{n:'Daging',p:0},{n:'Tulang',p:2},{n:'Campur',p:3}]}]},
+  {id:11,cat:'lauk',name:'Ayam Goreng Berempah',em:'🍗',price:6,desc:'1 ketul',tag:'Terlaris',
+   opts:[{name:'Bahagian',req:true,type:'one',items:[{n:'Peha',p:0},{n:'Dada',p:0},{n:'Kepak',p:-1}]}]},
+  {id:12,cat:'lauk',name:'Rendang Daging',em:'🥩',price:9,desc:'Rendang tok resepi Pak Karim',opts:[]},
+  {id:13,cat:'lauk',name:'Sayur Campur',em:'🥦',price:5,desc:'Sayur goreng air',opts:[]},
+  {id:14,cat:'minum',name:'Teh Tarik',em:'☕',price:3,desc:'Ditarik penuh kasih',
+   opts:[{name:'Suhu',req:true,type:'one',items:[{n:'Panas',p:0},{n:'Ais',p:0.5}]},{name:'Gula',req:true,type:'one',items:[{n:'Biasa',p:0},{n:'Kurang Manis',p:0},{n:'Kosong',p:0}]}]},
+  {id:15,cat:'minum',name:'Milo Dinosaur',em:'🥤',price:6,desc:'Milo ais bertabur serbuk milo',opts:[]},
+  {id:16,cat:'minum',name:'Air Kelapa Muda',em:'🥥',price:5.5,desc:'Segar dari ladang',tag:'Baru',opts:[]},
+  {id:17,cat:'manis',name:'ABC Special',em:'🍧',price:7,desc:'Ais batu campur, jagung, kacang, aiskrim',opts:[]},
+  {id:18,cat:'manis',name:'Cendol Durian',em:'🍨',price:8.5,desc:'Cendol + isi durian',opts:[]},
+  {id:19,cat:'manis',name:'Pisang Goreng (5 keping)',em:'🍌',price:4,desc:'Rangup dan manis',
+   opts:[{name:'Sos',type:'many',items:[{n:'Cheese',p:2},{n:'Coklat',p:1.5}]}]}
+];
+const BANNERS = [
+  {t:'Set Nasi Lemak Ayam',s:'Hanya RM14.90 dengan minuman!',em:'🍱',bg:'linear-gradient(120deg,#c8102e,#ff6b3d)'},
+  {t:'Penghantaran PERCUMA',s:'Untuk pesanan melebihi RM50',em:'🛵',bg:'linear-gradient(120deg,#1e7d4f,#43c57e)'},
+  {t:'Guna kod PAKKARIM10',s:'Diskaun 10% untuk pesanan RM20 ke atas',em:'🎁',bg:'linear-gradient(120deg,#5b2a86,#a259d9)'}
+];
+const STATUS = {
+  delivery:['Diterima','Disediakan','Dalam Perjalanan','Selesai'],
+  pickup:['Diterima','Disediakan','Sedia Diambil','Selesai'],
+  dinein:['Diterima','Disediakan','Dihidangkan','Selesai']
+};
+const STATUS_IC = ['📝','👨‍🍳','✅','🎉'];
+const MODE_NAME = {delivery:'🛵 Delivery',pickup:'🛍️ Pickup',dinein:'🍽️ Dine-in'};
+
+// ================== STATE ==================
+const LS = {
+  get:(k,d)=>{try{return JSON.parse(localStorage.getItem('wpk_'+k))??d}catch{return d}},
+  set:(k,v)=>localStorage.setItem('wpk_'+k,JSON.stringify(v))
+};
+let menu = LS.get('menu', DEFAULT_MENU);
+let cart = LS.get('cart', []);
+let orders = LS.get('orders', []);
+let mode = LS.get('mode', 'delivery');
+let voucher = null;
+const save = ()=>{LS.set('menu',menu);LS.set('cart',cart);LS.set('orders',orders);LS.set('mode',mode)};
+const RM = n=>'RM'+n.toFixed(2);
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ================== RENDER MENU ==================
+function renderCats(){
+  $('cats').innerHTML = CATS.map((c,i)=>`<button class="cat${i?'':' on'}" data-c="${c.id}" onclick="goCat('${c.id}')">${c.name}</button>`).join('');
+}
+function goCat(id){document.getElementById('sec-'+id).scrollIntoView({behavior:'smooth'})}
+function renderMenu(){
+  $('menu').innerHTML = CATS.map(c=>`
+    <h3 class="sec-title" id="sec-${c.id}">${c.name}</h3>
+    <div class="grid">${menu.filter(p=>p.cat===c.id).map(p=>`
+      <div class="prod${p.out?' soldout':''}">
+        ${p.out?'<span class="tag" style="background:#555;color:#fff">Habis</span>':p.tag?`<span class="tag${p.tag==='Baru'?' new':''}">${p.tag}</span>`:''}
+        <div class="img">${p.em}</div>
+        <div class="bd"><h4>${esc(p.name)}</h4><p>${esc(p.desc)}</p>
+          <div class="ft"><span class="price">${RM(p.price)}</span>
+          <button class="add" ${p.out?'disabled':''} onclick="openProduct(${p.id})">${p.out?'Habis':'+ Tambah'}</button></div>
+        </div>
+      </div>`).join('')}</div>`).join('');
+}
+// highlight active category on scroll
+addEventListener('scroll',()=>{
+  let cur = CATS[0].id;
+  CATS.forEach(c=>{const el=$('sec-'+c.id); if(el && el.getBoundingClientRect().top<160) cur=c.id});
+  document.querySelectorAll('.cat').forEach(b=>b.classList.toggle('on',b.dataset.c===cur));
+});
+function renderBanner(){
+  $('banner').innerHTML = BANNERS.map((b,i)=>`<div class="slide${i?'':' on'}" style="background:${b.bg}"><div><h2>${b.t}</h2><p>${b.s}</p></div><div class="big">${b.em}</div></div>`).join('')
+   + `<div class="dots">${BANNERS.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
+  let i=0; setInterval(()=>{
+    i=(i+1)%BANNERS.length;
+    document.querySelectorAll('.slide').forEach((s,j)=>s.classList.toggle('on',i===j));
+    document.querySelectorAll('.dots i').forEach((s,j)=>s.classList.toggle('on',i===j));
+  },4000);
+}
+function setMode(m){
+  mode=m; save();
+  document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('modeInfo').textContent = {delivery:`Caj RM${DELIVERY_FEE} · Percuma atas RM${FREE_DELIVERY_MIN} · ±30-45 min`,pickup:'Ambil di kaunter · Siap ±15-20 min',dinein:'Imbas & tempah dari meja anda'}[m];
+  renderCart();
+}
+
+// ================== MODAL ==================
+function modal(html,wide){
+  $('ovRoot').innerHTML = `<div class="ov" onclick="if(event.target===this)closeModal()"><div class="modal${wide?' wide':''}">${html}</div></div>`;
+  document.body.style.overflow='hidden';
+}
+function closeModal(){$('ovRoot').innerHTML='';document.body.style.overflow=''}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+const head = t=>`<div class="mhead"><h3>${t}</h3><button class="x" onclick="closeModal()">✕</button></div>`;
+
+// ================== PRODUCT ==================
+let curProd=null, curQty=1;
+function openProduct(id){
+  curProd = menu.find(p=>p.id===id); curQty=1;
+  const p=curProd;
+  modal(`${head(esc(p.name))}<div class="pimg">${p.em}</div><div class="mbody">
+    <p style="color:var(--mut)">${esc(p.desc)}</p><p class="price" style="font-size:1.2rem;margin-top:6px">${RM(p.price)}</p>
+    <form id="pform" onchange="updProdTotal()">
+    ${p.opts.map((g,gi)=>`<div class="og"><h5>${g.name}<small>${g.req?'Wajib · pilih 1':'Pilihan'}</small></h5>
+      ${g.items.map((it,ii)=>`<label class="opt"><input type="${g.type==='one'?'radio':'checkbox'}" name="g${gi}" value="${ii}" ${g.type==='one'&&ii===0&&g.req?'checked':''}>
+        <span>${it.n}</span><small>${it.p?(it.p>0?'+':'')+RM(it.p):''}</small></label>`).join('')}</div>`).join('')}
+    <div class="og"><h5>Nota Khas<small>Pilihan</small></h5><textarea name="note" rows="2" placeholder="cth: tak nak bawang"></textarea></div>
+    </form>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:10px">
+      <div class="qty"><button onclick="curQty=Math.max(1,curQty-1);updProdTotal()">−</button><b id="pq">1</b><button onclick="curQty++;updProdTotal()">+</button></div>
+      <button class="btn" style="margin:0" id="paddBtn" onclick="addToCart()"></button>
+    </div></div>`);
+  updProdTotal();
+}
+function readOpts(){
+  const f=$('pform'), sel=[]; let extra=0;
+  curProd.opts.forEach((g,gi)=>f.querySelectorAll(`[name=g${gi}]:checked`).forEach(i=>{const it=g.items[i.value];sel.push(it.n);extra+=it.p}));
+  return {sel,extra,note:f.note.value.trim()};
+}
+function updProdTotal(){
+  const {extra}=readOpts(); $('pq').textContent=curQty;
+  $('paddBtn').textContent=`Tambah ke Troli · ${RM((curProd.price+extra)*curQty)}`;
+}
+function addToCart(){
+  const {sel,extra,note}=readOpts();
+  const key=curProd.id+'|'+sel.join(',')+'|'+note;
+  const ex=cart.find(c=>c.key===key);
+  if(ex) ex.qty+=curQty;
+  else cart.push({key,id:curProd.id,name:curProd.name,em:curProd.em,unit:curProd.price+extra,opts:sel,note,qty:curQty});
+  save(); renderCart(); closeModal(); toast('✅ '+curProd.name+' ditambah');
+}
+
+// ================== CART ==================
+function changeQty(i,d){cart[i].qty+=d; if(cart[i].qty<=0) cart.splice(i,1); save(); renderCart(); if($('cartModalBody')) openCartModal()}
+function calc(){
+  const sub=cart.reduce((s,c)=>s+c.unit*c.qty,0);
+  let disc=0, del= mode==='delivery' && sub>0 && sub<FREE_DELIVERY_MIN ? DELIVERY_FEE : 0;
+  if(voucher){const v=VOUCHERS[voucher]; if(sub<v.min){voucher=null} else if(v.type==='pct')disc=sub*v.val/100; else if(v.type==='amt')disc=v.val; else del=0}
+  const sst=(sub-disc)*SST;
+  return {sub,disc,del,sst,total:sub-disc+del+sst,count:cart.reduce((s,c)=>s+c.qty,0)};
+}
+function cartHTML(){
+  if(!cart.length) return `<div class="empty">🍽️<br>Troli masih kosong.<br>Jom pilih makanan!</div>`;
+  const t=calc();
+  return `<div class="cart-list">${cart.map((c,i)=>`<div class="ci"><div class="em">${c.em}</div><div style="flex:1">
+      <div class="nm">${esc(c.name)}</div>${c.opts.length?`<div class="op">${c.opts.join(', ')}</div>`:''}${c.note?`<div class="op">📝 ${esc(c.note)}</div>`:''}
+      <div class="qty"><button onclick="changeQty(${i},-1)">−</button>${c.qty}<button onclick="changeQty(${i},1)">+</button></div></div>
+      <b style="font-size:.9rem">${RM(c.unit*c.qty)}</b></div>`).join('')}</div>
+    <div style="display:flex;gap:6px"><input id="vc" placeholder="Kod baucar" value="${voucher||''}" style="text-transform:uppercase"><button class="mini p" onclick="applyVoucher()">Guna</button></div>
+    ${voucher?`<div style="font-size:.8rem;color:var(--ok);margin-top:4px">✓ ${voucher}: ${VOUCHERS[voucher].desc} <a href="#" onclick="voucher=null;renderCart();return false">buang</a></div>`:''}
+    <div style="margin-top:10px">
+      <div class="row"><span>Subtotal</span><span>${RM(t.sub)}</span></div>
+      ${t.disc?`<div class="row" style="color:var(--ok)"><span>Diskaun</span><span>-${RM(t.disc)}</span></div>`:''}
+      ${mode==='delivery'?`<div class="row"><span>Caj Penghantaran</span><span>${t.del?RM(t.del):'PERCUMA'}</span></div>`:''}
+      <div class="row"><span>SST (6%)</span><span>${RM(t.sst)}</span></div>
+      <div class="row tot"><span>Jumlah</span><span>${RM(t.total)}</span></div>
+    </div>
+    <button class="btn" onclick="openCheckout()">Checkout · ${MODE_NAME[mode]}</button>`;
+}
+function renderCart(){
+  $('cartBox').innerHTML=cartHTML();
+  const t=calc();
+  $('fab').classList.toggle('show',cart.length>0);
+  $('fabTxt').textContent=`🛒 ${t.count} item · ${RM(t.total)}`;
+}
+function applyVoucher(){
+  const code=(document.getElementById('vc').value||'').trim().toUpperCase(), v=VOUCHERS[code];
+  if(!v) return toast('❌ Kod baucar tidak sah');
+  if(calc().sub<v.min) return toast(`❌ Minimum belanja RM${v.min}`);
+  if(v.type==='del'&&mode!=='delivery') return toast('❌ Kod ini untuk delivery sahaja');
+  voucher=code; renderCart(); if($('cartModalBody')) openCartModal(); toast('🎉 Baucar digunakan');
+}
+function openCartModal(){modal(`${head('🛒 Troli Anda')}<div class="mbody" id="cartModalBody">${cartHTML()}</div>`)}
+
+// ================== CHECKOUT ==================
+function openCheckout(){
+  if(!cart.length) return;
+  const u=LS.get('user',{}), t=calc();
+  const slots=[];const now=new Date();now.setMinutes(Math.ceil(now.getMinutes()/15)*15+20);
+  for(let i=0;i<8;i++){slots.push(now.toTimeString().slice(0,5));now.setMinutes(now.getMinutes()+15)}
+  modal(`${head('Checkout')}<div class="mbody"><form id="cform" onsubmit="placeOrder(event)">
+    <div class="og"><h5>Cara Terima</h5><div class="choice">
+      ${Object.keys(MODE_NAME).map(m=>`<label><input type="radio" name="mode" value="${m}" ${m===mode?'checked':''} onchange="setMode('${m}');openCheckout()">${MODE_NAME[m]}</label>`).join('')}
+    </div></div>
+    <div class="fld"><label>Nama *</label><input name="name" required value="${esc(u.name||'')}"></div>
+    <div class="fld"><label>No. Telefon *</label><input name="phone" required pattern="[0-9+\\- ]{9,15}" placeholder="01X-XXXXXXX" value="${esc(u.phone||'')}"></div>
+    ${mode==='delivery'?`<div class="fld"><label>Alamat Penghantaran *</label><textarea name="addr" required rows="3">${esc(u.addr||'')}</textarea></div>`:''}
+    ${mode==='pickup'?`<div class="fld"><label>Masa Ambil *</label><select name="time">${slots.map(s=>`<option>${s}</option>`).join('')}</select></div>`:''}
+    ${mode==='dinein'?`<div class="fld"><label>No. Meja *</label><select name="table" required>${Array.from({length:20},(_,i)=>`<option>${i+1}</option>`).join('')}</select></div>
+      <div class="fld"><label>Bilangan Orang</label><input type="number" name="pax" min="1" value="2"></div>`:''}
+    <div class="og"><h5>Kaedah Pembayaran</h5>
+      ${[['fpx','🏦 FPX Online Banking'],['card','💳 Kad Debit / Kredit'],['ewallet','📱 E-Wallet (TnG / GrabPay / Boost)'],['cash',mode==='delivery'?'💵 Tunai Semasa Terima':'💵 Bayar di Kaunter']]
+        .map(([v,l],i)=>`<label class="opt"><input type="radio" name="pay" value="${v}" ${i?'':'checked'}><span>${l}</span></label>`).join('')}
+    </div>
+    <div class="row tot"><span>Jumlah Bayaran</span><span>${RM(t.total)}</span></div>
+    <button class="btn" type="submit">Sahkan Pesanan</button>
+    <button class="btn sec" type="button" onclick="openCartModal()">← Kembali ke Troli</button>
+  </form></div>`);
+}
+function placeOrder(e){
+  e.preventDefault();
+  const f=new FormData(e.target), d=Object.fromEntries(f), t=calc();
+  LS.set('user',{name:d.name,phone:d.phone,addr:d.addr||LS.get('user',{}).addr});
+  const go=()=>{
+    const id='WPK'+String(Date.now()).slice(-6);
+    const o={id,date:new Date().toISOString(),mode,cust:d,items:cart,...t,voucher,status:0,cancel:false};
+    orders.unshift(o); cart=[]; voucher=null; save(); renderCart(); openTrack(id);
+  };
+  if(d.pay==='cash') return go();
+  // simulasi gerbang pembayaran
+  modal(`<div class="mbody" style="text-align:center;padding:40px"><div style="font-size:3rem">⏳</div><h3>Memproses pembayaran...</h3><p style="color:var(--mut)">Sila tunggu sebentar</p></div>`);
+  setTimeout(go,1800);
+}
+
+// ================== TRACKING ==================
+let trackTimer=null;
+function openTrack(id){
+  const o=orders.find(x=>x.id===id); if(!o) return;
+  const st=STATUS[o.mode];
+  modal(`${head('Pesanan '+o.id)}<div class="mbody" id="trackBody">
+    <div style="text-align:center"><div style="font-size:3rem">${o.cancel?'❌':o.status>=3?'🎉':'🙏'}</div>
+    <h3>${o.cancel?'Pesanan Dibatalkan':o.status>=3?'Pesanan Selesai!':'Terima kasih, '+esc(o.cust.name)+'!'}</h3>
+    <p style="color:var(--mut)">${MODE_NAME[o.mode]} · ${new Date(o.date).toLocaleString('ms-MY')}</p></div>
+    ${o.cancel?'':`<div class="steps">${st.map((s,i)=>`<div class="st${i<=o.status?' on':''}"><b>${STATUS_IC[i]}</b>${s}</div>`).join('')}</div>`}
+    <div style="background:var(--bg);padding:12px;border-radius:10px;font-size:.88rem">
+      ${o.mode==='delivery'?`📍 ${esc(o.cust.addr)}`:o.mode==='pickup'?`⏰ Ambil pada ${o.cust.time}`:`🪑 Meja ${o.cust.table} · ${o.cust.pax||1} orang`}<br>📞 ${esc(o.cust.phone)}
+    </div>
+    <div style="margin-top:12px">${o.items.map(c=>`<div class="row"><span>${c.qty}× ${esc(c.name)}${c.opts.length?` <small style="color:var(--mut)">(${c.opts.join(', ')})</small>`:''}</span><span>${RM(c.unit*c.qty)}</span></div>`).join('')}
+    <div class="row tot"><span>Jumlah (${o.cust.pay.toUpperCase()})</span><span>${RM(o.total)}</span></div></div>
+    <button class="btn sec" onclick="closeModal()">Tutup</button>
+  </div>`);
+  clearTimeout(trackTimer);
+  // auto-refresh status bila admin kemas kini (tab lain / simulasi)
+  trackTimer=setTimeout(()=>{if($('trackBody')){orders=LS.get('orders',[]);openTrack(id)}},4000);
+}
+function openHistory(){
+  orders=LS.get('orders',[]);
+  modal(`${head('📋 Pesanan Saya')}<div class="mbody">${!orders.length?'<div class="empty">Tiada pesanan lagi.</div>':
+    orders.map(o=>`<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px">
+      <div class="row"><b>${o.id}</b>${badge(o)}</div>
+      <div style="font-size:.8rem;color:var(--mut)">${new Date(o.date).toLocaleString('ms-MY')} · ${MODE_NAME[o.mode]} · ${o.count} item · ${RM(o.total)}</div>
+      <div style="margin-top:8px"><button class="mini p" onclick="openTrack('${o.id}')">Lihat Status</button><button class="mini" onclick="reorder('${o.id}')">🔁 Tempah Semula</button></div>
+    </div>`).join('')}</div>`);
+}
+function reorder(id){
+  const o=orders.find(x=>x.id===id);
+  o.items.forEach(it=>{const p=menu.find(m=>m.id===it.id); if(p&&!p.out){const ex=cart.find(c=>c.key===it.key); ex?ex.qty+=it.qty:cart.push({...it})}});
+  save(); renderCart(); closeModal(); toast('🛒 Item ditambah semula ke troli');
+}
+function badge(o){
+  if(o.cancel) return `<span class="badge b-batal">Dibatalkan</span>`;
+  return `<span class="badge ${['b-baru','b-sedia','b-siap','b-selesai'][o.status]}">${STATUS[o.mode][o.status]}</span>`;
+}
+
+// ================== ADMIN ==================
+const ADMIN_PIN='1234';
+let adminTab='orders', adminOK=false;
+function openAdmin(){
+  if(!adminOK){
+    modal(`${head('⚙️ Log Masuk Admin')}<div class="mbody"><form onsubmit="event.preventDefault();if(this.pin.value==='${ADMIN_PIN}'){adminOK=true;openAdmin()}else toast('❌ PIN salah')">
+      <div class="fld"><label>PIN Admin</label><input name="pin" type="password" autofocus placeholder="Demo: 1234"></div><button class="btn">Masuk</button></form></div>`);
+    return;
+  }
+  orders=LS.get('orders',[]);
+  const tabs=[['orders','📦 Pesanan'],['kitchen','👨‍🍳 Dapur'],['menu','🍽️ Menu'],['report','📊 Laporan']];
+  modal(`${head('⚙️ Panel Admin – Warung Pak Karim')}<div class="mbody">
+    <div class="tabs">${tabs.map(([k,l])=>`<button class="${adminTab===k?'on':''}" onclick="adminTab='${k}';openAdmin()">${l}</button>`).join('')}</div>
+    <div id="adminBody">${({orders:adminOrders,kitchen:adminKitchen,menu:adminMenu,report:adminReport})[adminTab]()}</div></div>`,true);
+}
+function adminOrders(){
+  if(!orders.length) return '<div class="empty">Tiada pesanan.</div>';
+  return `<table><tr><th>ID</th><th>Pelanggan</th><th>Jenis</th><th>Item</th><th>Jumlah</th><th>Status</th><th>Tindakan</th></tr>
+  ${orders.map(o=>`<tr><td><b>${o.id}</b><br><small>${new Date(o.date).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}</small></td>
+    <td>${esc(o.cust.name)}<br><small>${esc(o.cust.phone)}</small></td>
+    <td>${MODE_NAME[o.mode]}<br><small>${o.mode==='delivery'?esc(o.cust.addr):o.mode==='pickup'?o.cust.time:'Meja '+o.cust.table}</small></td>
+    <td><small>${o.items.map(c=>`${c.qty}× ${esc(c.name)}`).join('<br>')}</small></td>
+    <td>${RM(o.total)}<br><small>${o.cust.pay}</small></td><td>${badge(o)}</td>
+    <td>${!o.cancel&&o.status<3?`<button class="mini p" onclick="advance('${o.id}')">→ ${STATUS[o.mode][o.status+1]}</button><button class="mini" onclick="cancelOrder('${o.id}')">Batal</button>`:''}</td></tr>`).join('')}</table>`;
+}
+function adminKitchen(){
+  const act=orders.filter(o=>!o.cancel&&o.status<2);
+  if(!act.length) return '<div class="empty">👨‍🍳 Tiada pesanan untuk disediakan.</div>';
+  return `<div class="grid">${act.map(o=>`<div style="border:2px solid ${o.status?'var(--acc)':'var(--pri)'};border-radius:12px;padding:12px;background:#fff">
+    <div class="row"><b>${o.id}</b>${badge(o)}</div><small>${MODE_NAME[o.mode]}${o.mode==='dinein'?' · Meja '+o.cust.table:''}</small><hr style="margin:8px 0;border-color:var(--line)">
+    ${o.items.map(c=>`<div><b>${c.qty}×</b> ${esc(c.name)}${c.opts.length?`<br><small style="color:var(--mut)">${c.opts.join(', ')}</small>`:''}${c.note?`<br><small style="color:var(--pri)">📝 ${esc(c.note)}</small>`:''}</div>`).join('')}
+    <button class="btn" style="padding:8px" onclick="advance('${o.id}')">${o.status?'✅ Siap':'👨‍🍳 Mula Masak'}</button></div>`).join('')}</div>`;
+}
+function adminMenu(){
+  return `<button class="mini p" onclick="editItem()">+ Tambah Item Baru</button> <button class="mini" onclick="if(confirm('Set semula menu asal?')){menu=JSON.parse(JSON.stringify(DEFAULT_MENU));save();renderMenu();openAdmin()}">↺ Set Semula Menu</button>
+  <table style="margin-top:10px"><tr><th></th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th></th></tr>
+  ${menu.map(p=>`<tr><td style="font-size:1.5rem">${p.em}</td><td>${esc(p.name)}${p.tag?` <span class="badge">${p.tag}</span>`:''}</td><td>${CATS.find(c=>c.id===p.cat).name}</td><td>${RM(p.price)}</td>
+    <td><button class="mini ${p.out?'':'p'}" onclick="toggleOut(${p.id})">${p.out?'Habis':'Ada'}</button></td>
+    <td><button class="mini" onclick="editItem(${p.id})">✏️</button><button class="mini" onclick="delItem(${p.id})">🗑️</button></td></tr>`).join('')}</table>`;
+}
+function adminReport(){
+  const done=orders.filter(o=>!o.cancel), today=new Date().toDateString();
+  const td=done.filter(o=>new Date(o.date).toDateString()===today);
+  const sum=a=>a.reduce((s,o)=>s+o.total,0);
+  const cnt={}; done.forEach(o=>o.items.forEach(c=>cnt[c.name]=(cnt[c.name]||0)+c.qty));
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const byMode={delivery:0,pickup:0,dinein:0}; done.forEach(o=>byMode[o.mode]++);
+  const max=top[0]?.[1]||1;
+  return `<div class="stats">
+    <div class="stat">Jualan Hari Ini<b>${RM(sum(td))}</b></div><div class="stat">Pesanan Hari Ini<b>${td.length}</b></div>
+    <div class="stat">Jumlah Jualan<b>${RM(sum(done))}</b></div><div class="stat">Purata / Pesanan<b>${RM(done.length?sum(done)/done.length:0)}</b></div></div>
+    <h4>🏆 Item Paling Laris</h4>${top.length?top.map(([n,q])=>`<div style="margin:6px 0"><div class="row"><span>${esc(n)}</span><b>${q}</b></div><div style="height:8px;background:var(--bg);border-radius:4px"><div style="height:100%;width:${q/max*100}%;background:var(--pri);border-radius:4px"></div></div></div>`).join(''):'<p style="color:var(--mut)">Belum ada data.</p>'}
+    <h4 style="margin-top:16px">📦 Ikut Jenis Pesanan</h4>${Object.entries(byMode).map(([m,n])=>`<div class="row"><span>${MODE_NAME[m]}</span><b>${n}</b></div>`).join('')}`;
+}
+function advance(id){const o=orders.find(x=>x.id===id); if(o.status<3)o.status++; save(); openAdmin()}
+function cancelOrder(id){if(!confirm('Batalkan pesanan '+id+'?'))return; orders.find(x=>x.id===id).cancel=true; save(); openAdmin()}
+function toggleOut(id){const p=menu.find(x=>x.id===id); p.out=!p.out; save(); renderMenu(); openAdmin()}
+function delItem(id){if(!confirm('Padam item ini?'))return; menu=menu.filter(p=>p.id!==id); save(); renderMenu(); openAdmin()}
+function editItem(id){
+  const p=menu.find(x=>x.id===id)||{name:'',em:'🍽️',price:0,desc:'',cat:'nasi',tag:'',opts:[]};
+  modal(`${head(id?'Edit Item':'Item Baru')}<div class="mbody"><form onsubmit="saveItem(event,${id||0})">
+    <div class="fld"><label>Nama</label><input name="name" required value="${esc(p.name)}"></div>
+    <div class="fld"><label>Emoji / Ikon</label><input name="em" value="${p.em}" maxlength="4"></div>
+    <div class="fld"><label>Harga (RM)</label><input name="price" type="number" step="0.1" min="0" required value="${p.price}"></div>
+    <div class="fld"><label>Penerangan</label><input name="desc" value="${esc(p.desc)}"></div>
+    <div class="fld"><label>Kategori</label><select name="cat">${CATS.map(c=>`<option value="${c.id}" ${c.id===p.cat?'selected':''}>${c.name}</option>`).join('')}</select></div>
+    <div class="fld"><label>Label</label><select name="tag">${['','Baru','Terlaris','Jimat'].map(t=>`<option ${t===(p.tag||'')?'selected':''}>${t}</option>`).join('')}</select></div>
+    <button class="btn">Simpan</button><button type="button" class="btn sec" onclick="openAdmin()">Batal</button></form></div>`);
+}
+function saveItem(e,id){
+  e.preventDefault(); const d=Object.fromEntries(new FormData(e.target)); d.price=parseFloat(d.price);
+  if(id) Object.assign(menu.find(x=>x.id===id),d);
+  else menu.push({...d,id:Math.max(0,...menu.map(m=>m.id))+1,opts:[]});
+  save(); renderMenu(); adminTab='menu'; openAdmin(); toast('✅ Disimpan');
+}
+
+// sync antara tab (cth: admin buka di tab lain)
+addEventListener('storage',e=>{if(e.key==='wpk_menu'){menu=LS.get('menu',DEFAULT_MENU);renderMenu()}});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+// ================== INIT ==================
+document.body.style.overflow='hidden';
+setTimeout(()=>{$('splash').classList.add('hide');document.body.style.overflow='';setTimeout(()=>$('splash').remove(),700)},2500);
+renderCats(); renderBanner(); renderMenu(); setMode(mode);
+</script>
+</body>
+</html>
